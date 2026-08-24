@@ -1,0 +1,1471 @@
+{
+  "manifest_schema_version": 3,
+  "sdk_version": "5.11.0",
+  "app_id": "powerbi-connector",
+  "version": "0.1.0",
+  "name": "Power BI",
+  "description": "Connect your own Power BI tenant (Azure AD Service Principal) to manage workspaces, reports, dashboards, datasets and dataflows from Imperal -- trigger/schedule dataset refreshes, generate embed tokens, manage workspace access, and (with tenant admin rights) audit the whole organization's Power BI estate. Nothing is hosted or proxied by Imperal beyond the request itself.",
+  "icon": "icon.svg",
+  "actions_explicit": true,
+  "system": false,
+  "capabilities": [
+    "powerbi:read",
+    "powerbi:write"
+  ],
+  "tools": [
+    {
+      "name": "connect_powerbi",
+      "description": "Connect a Power BI tenant via Azure AD Service Principal, after validating the credentials actually work (fetches a real token and lists workspaces).",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "powerbi.provider.connected"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "tenant_id": {
+            "description": "Azure AD tenant ID (GUID).",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "client_id": {
+            "description": "App Registration (service principal) client ID.",
+            "title": "Client Id",
+            "type": "string"
+          },
+          "client_secret": {
+            "description": "App Registration client secret value.",
+            "title": "Client Secret",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "description": "Optional friendly label, e.g. 'Production tenant'.",
+            "title": "Label",
+            "type": "string"
+          },
+          "admin_mode": {
+            "default": false,
+            "description": "Whether this service principal has Tenant.Read.All (enables Admin API features).",
+            "title": "Admin Mode",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "client_id",
+          "client_secret"
+        ],
+        "title": "ConnectPowerBIParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "admin_mode": {
+            "default": false,
+            "title": "Admin Mode",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "tenant_id",
+          "client_id"
+        ],
+        "title": "ConnectionInfo",
+        "type": "object"
+      },
+      "event": "powerbi-connector.connect_powerbi",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "disconnect_powerbi",
+      "description": "Disconnect a Power BI service principal: deletes only the saved credentials. Nothing in Power BI itself is changed.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "powerbi.provider.disconnected"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "description": "Connection id from list_connections.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connection_id"
+        ],
+        "title": "DisconnectPowerBIParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "ConnectionInfo": {
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "label": {
+                "title": "Label",
+                "type": "string"
+              },
+              "tenant_id": {
+                "title": "Tenant Id",
+                "type": "string"
+              },
+              "client_id": {
+                "title": "Client Id",
+                "type": "string"
+              },
+              "admin_mode": {
+                "default": false,
+                "title": "Admin Mode",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "tenant_id",
+              "client_id"
+            ],
+            "title": "ConnectionInfo",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/ConnectionInfo"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "title": "ListConnectionsResult",
+        "type": "object"
+      },
+      "event": "powerbi-connector.disconnect_powerbi",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "list_connections",
+      "description": "List the connected Power BI service principals.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "description": "Explicit empty params model -- V17 disallows untyped handlers.",
+        "properties": {},
+        "title": "NoParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "ConnectionInfo": {
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "label": {
+                "title": "Label",
+                "type": "string"
+              },
+              "tenant_id": {
+                "title": "Tenant Id",
+                "type": "string"
+              },
+              "client_id": {
+                "title": "Client Id",
+                "type": "string"
+              },
+              "admin_mode": {
+                "default": false,
+                "title": "Admin Mode",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "tenant_id",
+              "client_id"
+            ],
+            "title": "ConnectionInfo",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/ConnectionInfo"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "title": "ListConnectionsResult",
+        "type": "object"
+      },
+      "event": "powerbi-connector.list_connections",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "list_workspaces",
+      "description": "List Power BI workspaces visible to the connected service principal.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "ListWorkspacesParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "WorkspaceItem": {
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "type": {
+                "default": "",
+                "title": "Type",
+                "type": "string"
+              },
+              "is_read_only": {
+                "default": false,
+                "title": "Is Read Only",
+                "type": "boolean"
+              },
+              "capacity_id": {
+                "default": "",
+                "title": "Capacity Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "title": "WorkspaceItem",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/WorkspaceItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "title": "ListWorkspacesResult",
+        "type": "object"
+      },
+      "event": "powerbi-connector.list_workspaces",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "list_reports",
+      "description": "List reports in a workspace.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "description": "Workspace (group) id from list_workspaces.",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id"
+        ],
+        "title": "WorkspaceScopedParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "ReportItem": {
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "dataset_id": {
+                "default": "",
+                "title": "Dataset Id",
+                "type": "string"
+              },
+              "web_url": {
+                "default": "",
+                "title": "Web Url",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "title": "ReportItem",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/ReportItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "title": "ListReportsResult",
+        "type": "object"
+      },
+      "event": "powerbi-connector.list_reports",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "list_dashboards",
+      "description": "List dashboards in a workspace.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "description": "Workspace (group) id from list_workspaces.",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id"
+        ],
+        "title": "WorkspaceScopedParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "DashboardItem": {
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "display_name": {
+                "title": "Display Name",
+                "type": "string"
+              },
+              "is_read_only": {
+                "default": false,
+                "title": "Is Read Only",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "display_name"
+            ],
+            "title": "DashboardItem",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/DashboardItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "title": "ListDashboardsResult",
+        "type": "object"
+      },
+      "event": "powerbi-connector.list_dashboards",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "list_datasets",
+      "description": "List datasets in a workspace.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "description": "Workspace (group) id from list_workspaces.",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id"
+        ],
+        "title": "WorkspaceScopedParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "DatasetItem": {
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "configured_by": {
+                "default": "",
+                "title": "Configured By",
+                "type": "string"
+              },
+              "is_refreshable": {
+                "default": false,
+                "title": "Is Refreshable",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "title": "DatasetItem",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/DatasetItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "title": "ListDatasetsResult",
+        "type": "object"
+      },
+      "event": "powerbi-connector.list_datasets",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "list_dataflows",
+      "description": "List dataflows in a workspace.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "description": "Workspace (group) id from list_workspaces.",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id"
+        ],
+        "title": "WorkspaceScopedParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "DataflowItem": {
+            "properties": {
+              "object_id": {
+                "title": "Object Id",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              }
+            },
+            "required": [
+              "object_id",
+              "name"
+            ],
+            "title": "DataflowItem",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/DataflowItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "title": "ListDataflowsResult",
+        "type": "object"
+      },
+      "event": "powerbi-connector.list_dataflows",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "trigger_dataset_refresh",
+      "description": "Trigger an asynchronous dataset refresh.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "powerbi.dataset.refresh_triggered"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "description": "Workspace (group) id.",
+            "title": "Workspace Id",
+            "type": "string"
+          },
+          "dataset_id": {
+            "description": "Dataset id from list_datasets.",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "notify_option": {
+            "default": "MailOnFailure",
+            "description": "NoNotification, MailOnCompletion, or MailOnFailure.",
+            "title": "Notify Option",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "dataset_id"
+        ],
+        "title": "TriggerRefreshParams",
+        "type": "object"
+      },
+      "return_schema": {},
+      "event": "powerbi-connector.trigger_dataset_refresh",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "list_refresh_history",
+      "description": "List a dataset's refresh history.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "description": "Workspace (group) id.",
+            "title": "Workspace Id",
+            "type": "string"
+          },
+          "dataset_id": {
+            "description": "Dataset id from list_datasets.",
+            "title": "Dataset Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "dataset_id"
+        ],
+        "title": "DatasetScopedParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "RefreshHistoryItem": {
+            "properties": {
+              "request_id": {
+                "default": "",
+                "title": "Request Id",
+                "type": "string"
+              },
+              "start_time": {
+                "default": "",
+                "title": "Start Time",
+                "type": "string"
+              },
+              "end_time": {
+                "default": "",
+                "title": "End Time",
+                "type": "string"
+              },
+              "status": {
+                "default": "",
+                "title": "Status",
+                "type": "string"
+              },
+              "refresh_type": {
+                "default": "",
+                "title": "Refresh Type",
+                "type": "string"
+              }
+            },
+            "title": "RefreshHistoryItem",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/RefreshHistoryItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "title": "ListRefreshHistoryResult",
+        "type": "object"
+      },
+      "event": "powerbi-connector.list_refresh_history",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "get_refresh_schedule",
+      "description": "Read a dataset's scheduled refresh configuration.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "description": "Workspace (group) id.",
+            "title": "Workspace Id",
+            "type": "string"
+          },
+          "dataset_id": {
+            "description": "Dataset id from list_datasets.",
+            "title": "Dataset Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "dataset_id"
+        ],
+        "title": "DatasetScopedParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "days": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "times": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Times",
+            "type": "array"
+          },
+          "local_timezone_id": {
+            "default": "",
+            "title": "Local Timezone Id",
+            "type": "string"
+          }
+        },
+        "title": "RefreshScheduleResult",
+        "type": "object"
+      },
+      "event": "powerbi-connector.get_refresh_schedule",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "update_refresh_schedule",
+      "description": "Update a dataset's scheduled refresh (enable/disable, days, times).",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "powerbi.dataset.schedule_updated"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "description": "Workspace (group) id.",
+            "title": "Workspace Id",
+            "type": "string"
+          },
+          "dataset_id": {
+            "description": "Dataset id from list_datasets.",
+            "title": "Dataset Id",
+            "type": "string"
+          },
+          "enabled": {
+            "description": "Whether scheduled refresh is enabled.",
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "days": {
+            "description": "Days of week, e.g. ['Monday','Wednesday'].",
+            "items": {
+              "type": "string"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "times": {
+            "description": "Times of day, e.g. ['06:00','18:00'].",
+            "items": {
+              "type": "string"
+            },
+            "title": "Times",
+            "type": "array"
+          },
+          "local_timezone_id": {
+            "default": "UTC",
+            "description": "Windows timezone id, e.g. 'UTC' or 'Pacific Standard Time'.",
+            "title": "Local Timezone Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "dataset_id",
+          "enabled"
+        ],
+        "title": "UpdateRefreshScheduleParams",
+        "type": "object"
+      },
+      "return_schema": {},
+      "event": "powerbi-connector.update_refresh_schedule",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "generate_embed_token",
+      "description": "Generate an embed token for a report (Power BI Embedded).",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "powerbi.embed_token.generated"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "description": "Workspace (group) id.",
+            "title": "Workspace Id",
+            "type": "string"
+          },
+          "report_id": {
+            "description": "Report id from list_reports.",
+            "title": "Report Id",
+            "type": "string"
+          },
+          "access_level": {
+            "default": "View",
+            "description": "View, Edit, or Create.",
+            "title": "Access Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "report_id"
+        ],
+        "title": "GenerateEmbedTokenParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "token": {
+            "default": "",
+            "title": "Token",
+            "type": "string"
+          },
+          "token_id": {
+            "default": "",
+            "title": "Token Id",
+            "type": "string"
+          },
+          "expiration": {
+            "default": "",
+            "title": "Expiration",
+            "type": "string"
+          }
+        },
+        "title": "EmbedTokenResult",
+        "type": "object"
+      },
+      "event": "powerbi-connector.generate_embed_token",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "list_workspace_users",
+      "description": "List users/principals with access to a workspace.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "description": "Workspace (group) id from list_workspaces.",
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id"
+        ],
+        "title": "WorkspaceScopedParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "WorkspaceUserItem": {
+            "properties": {
+              "identifier": {
+                "title": "Identifier",
+                "type": "string"
+              },
+              "display_name": {
+                "default": "",
+                "title": "Display Name",
+                "type": "string"
+              },
+              "principal_type": {
+                "default": "",
+                "title": "Principal Type",
+                "type": "string"
+              },
+              "group_user_access_right": {
+                "default": "",
+                "title": "Group User Access Right",
+                "type": "string"
+              }
+            },
+            "required": [
+              "identifier"
+            ],
+            "title": "WorkspaceUserItem",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/WorkspaceUserItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "title": "ListWorkspaceUsersResult",
+        "type": "object"
+      },
+      "event": "powerbi-connector.list_workspace_users",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "add_workspace_user",
+      "description": "Grant a user/group/app access to a workspace.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "powerbi.workspace.user_added"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "description": "Workspace (group) id from list_workspaces.",
+            "title": "Workspace Id",
+            "type": "string"
+          },
+          "identifier": {
+            "description": "Email (for User) or object id (for Group/App/ServicePrincipal).",
+            "title": "Identifier",
+            "type": "string"
+          },
+          "access_right": {
+            "default": "Viewer",
+            "description": "Admin, Member, Contributor, or Viewer.",
+            "title": "Access Right",
+            "type": "string"
+          },
+          "principal_type": {
+            "default": "User",
+            "description": "User, Group, App, or None.",
+            "title": "Principal Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "identifier"
+        ],
+        "title": "AddWorkspaceUserParams",
+        "type": "object"
+      },
+      "return_schema": {},
+      "event": "powerbi-connector.add_workspace_user",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "remove_workspace_user",
+      "description": "Revoke a user/group/app's access to a workspace.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [
+        "powerbi.workspace.user_removed"
+      ],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "workspace_id": {
+            "description": "Workspace (group) id from list_workspaces.",
+            "title": "Workspace Id",
+            "type": "string"
+          },
+          "identifier": {
+            "description": "Email or object id of the user/principal to remove.",
+            "title": "Identifier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace_id",
+          "identifier"
+        ],
+        "title": "RemoveWorkspaceUserParams",
+        "type": "object"
+      },
+      "return_schema": {},
+      "event": "powerbi-connector.remove_workspace_user",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "list_gateways",
+      "description": "List on-premises data gateways visible to the service principal.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "ListWorkspacesParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "GatewayItem": {
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "type": {
+                "default": "",
+                "title": "Type",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "title": "GatewayItem",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/GatewayItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "title": "ListGatewaysResult",
+        "type": "object"
+      },
+      "event": "powerbi-connector.list_gateways",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "admin_list_workspaces",
+      "description": "[Organization-wide, requires Tenant.Read.All] List every workspace in the tenant.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "top": {
+            "default": 100,
+            "description": "Max rows to return.",
+            "title": "Top",
+            "type": "integer"
+          }
+        },
+        "title": "AdminListParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "WorkspaceItem": {
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "type": {
+                "default": "",
+                "title": "Type",
+                "type": "string"
+              },
+              "is_read_only": {
+                "default": false,
+                "title": "Is Read Only",
+                "type": "boolean"
+              },
+              "capacity_id": {
+                "default": "",
+                "title": "Capacity Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "title": "WorkspaceItem",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/WorkspaceItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "title": "ListWorkspacesResult",
+        "type": "object"
+      },
+      "event": "powerbi-connector.admin_list_workspaces",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "admin_list_activity_events",
+      "description": "[Organization-wide, requires Tenant.Read.All] Read the tenant-wide activity audit log.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "start_datetime": {
+            "description": "ISO 8601 start, e.g. '2026-08-24T00:00:00Z'.",
+            "title": "Start Datetime",
+            "type": "string"
+          },
+          "end_datetime": {
+            "description": "ISO 8601 end, e.g. '2026-08-24T23:59:59Z'.",
+            "title": "End Datetime",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_datetime",
+          "end_datetime"
+        ],
+        "title": "AdminActivityEventsParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "ActivityEventItem": {
+            "properties": {
+              "activity": {
+                "default": "",
+                "title": "Activity",
+                "type": "string"
+              },
+              "user_id": {
+                "default": "",
+                "title": "User Id",
+                "type": "string"
+              },
+              "creation_time": {
+                "default": "",
+                "title": "Creation Time",
+                "type": "string"
+              },
+              "item_name": {
+                "default": "",
+                "title": "Item Name",
+                "type": "string"
+              }
+            },
+            "title": "ActivityEventItem",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/ActivityEventItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "title": "AdminActivityEventsResult",
+        "type": "object"
+      },
+      "event": "powerbi-connector.admin_list_activity_events",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    },
+    {
+      "name": "audit_instance_health",
+      "description": "Build one aggregated health report: workspace/dataset counts and how many dataset refreshes failed in the last 24 hours, sampled across workspaces.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Connection id; omit to use the first connected service principal.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "AuditHealthParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "workspace_count": {
+            "default": 0,
+            "title": "Workspace Count",
+            "type": "integer"
+          },
+          "dataset_count": {
+            "default": 0,
+            "title": "Dataset Count",
+            "type": "integer"
+          },
+          "failed_refreshes_24h": {
+            "default": 0,
+            "title": "Failed Refreshes 24H",
+            "type": "integer"
+          },
+          "workspaces_checked": {
+            "default": 0,
+            "title": "Workspaces Checked",
+            "type": "integer"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          }
+        },
+        "title": "HealthAudit",
+        "type": "object"
+      },
+      "event": "powerbi-connector.audit_instance_health",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "powerbi"
+    }
+  ],
+  "signals": [],
+  "schedules": [],
+  "required_scopes": [],
+  "icon_size_bytes": 316,
+  "lifecycle": {
+    "health_check": {
+      "interval_sec": 60
+    }
+  },
+  "secrets": [
+    {
+      "name": "powerbi_connections",
+      "description": "Your connected Power BI service principals -- stored as a JSON array, one entry per tenant/service principal, each with tenant_id, client_id, client_secret and an optional label. Managed through connect_powerbi / disconnect_powerbi -- you should not need to edit this directly.",
+      "required": true,
+      "write_mode": "both",
+      "max_bytes": 65536,
+      "scope": "user",
+      "rotation_hint_days": 180
+    }
+  ],
+  "panels": [
+    {
+      "panel_id": "secrets",
+      "slot": "right",
+      "title": "Secrets",
+      "tree": {},
+      "icon": "KeyRound",
+      "refresh": "manual",
+      "center_overlay": false
+    },
+    {
+      "panel_id": "powerbi_connect",
+      "slot": "left",
+      "title": "Power BI",
+      "tree": {},
+      "icon": "📊",
+      "refresh": "manual",
+      "center_overlay": false,
+      "default_width": 320,
+      "min_width": 260,
+      "max_width": 420
+    },
+    {
+      "panel_id": "powerbi_connect_help",
+      "slot": "center",
+      "title": "How to connect Power BI",
+      "tree": {},
+      "icon": "",
+      "refresh": "manual",
+      "center_overlay": true
+    },
+    {
+      "panel_id": "powerbi_center",
+      "slot": "center",
+      "title": "Power BI",
+      "tree": {},
+      "icon": "📊",
+      "refresh": "manual",
+      "center_overlay": true
+    },
+    {
+      "panel_id": "powerbi_settings",
+      "slot": "center",
+      "title": "App settings",
+      "tree": {},
+      "icon": "⚙️",
+      "refresh": "manual",
+      "center_overlay": true
+    }
+  ]
+}
