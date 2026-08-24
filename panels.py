@@ -156,7 +156,7 @@ async def powerbi_center_panel(ctx, workspace_id: str = "", workspace_name: str 
     def _table(rows: list[dict], columns: list[ui.DataColumn]) -> ui.UINode:
         if not rows:
             return ui.Text("Nothing here yet.", variant="caption")
-        return ui.DataTable(columns=columns, rows=rows, sortable=True)
+        return ui.DataTable(columns=columns, rows=rows)
 
     reports_tab = _table(reports, [
         ui.DataColumn(key="name", label="Name"),

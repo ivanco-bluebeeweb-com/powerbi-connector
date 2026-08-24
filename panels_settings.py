@@ -42,7 +42,7 @@ async def powerbi_settings_panel(ctx, **kwargs) -> object:
         result = await h.audit_instance_health(ctx, AuditHealthParams(connection_id=connections[0].get("id", "")))
         if result.success and result.data:
             a = result.data
-            audit_children.append(ui.Stats(stats=[
+            audit_children.append(ui.Stats(children=[
                 ui.Stat(label="Workspaces", value=str(a.workspace_count)),
                 ui.Stat(label="Datasets", value=str(a.dataset_count)),
                 ui.Stat(label="Failed refreshes (24h)", value=str(a.failed_refreshes_24h)),
