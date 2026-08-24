@@ -1467,5 +1467,38 @@
       "refresh": "manual",
       "center_overlay": true
     }
-  ]
+  ],
+  "pricing": {
+    "model": "per_action",
+    "currency": "tokens",
+    "monthly_price": 0,
+    "free_tools": [
+      "connect_powerbi",
+      "disconnect_powerbi",
+      "list_connections"
+    ],
+    "tool_prices": {
+      "connect_powerbi": 0,
+      "disconnect_powerbi": 0,
+      "list_connections": 0,
+      "list_workspaces": 8,
+      "list_reports": 8,
+      "list_dashboards": 8,
+      "list_datasets": 8,
+      "list_dataflows": 8,
+      "list_refresh_history": 8,
+      "get_refresh_schedule": 8,
+      "list_workspace_users": 8,
+      "list_gateways": 8,
+      "admin_list_workspaces": 8,
+      "admin_list_activity_events": 8,
+      "update_refresh_schedule": 16,
+      "generate_embed_token": 16,
+      "add_workspace_user": 16,
+      "remove_workspace_user": 16,
+      "trigger_dataset_refresh": 20,
+      "audit_instance_health": 40
+    },
+    "notes": "Read/list/get calls hit the live Power BI REST/Admin API; write actions modify workspace/dataset/refresh state; audit_instance_health aggregates many objects in one call."
+  }
 }
