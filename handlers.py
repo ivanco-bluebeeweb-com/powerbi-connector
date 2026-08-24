@@ -13,7 +13,7 @@ from imperal_sdk import ActionResult
 import powerbi_client as pc
 from app import chat
 from schemas import (
-    ConnectPowerBIParams, DisconnectPowerBIParams, ConnectionInfo, ListConnectionsResult,
+    NoParams, ConnectPowerBIParams, DisconnectPowerBIParams, ConnectionInfo, ListConnectionsResult,
     ListWorkspacesParams, WorkspaceItem, ListWorkspacesResult,
     WorkspaceScopedParams, ReportItem, ListReportsResult,
     DashboardItem, ListDashboardsResult, DatasetItem, ListDatasetsResult,
@@ -88,7 +88,7 @@ async def connect_powerbi(ctx, params: ConnectPowerBIParams) -> ActionResult:
     )
 
 
-@chat.function("disconnect_powerbi", "Disconnect a Power BI service principal: deletes only the saved credentials. Nothing in Power BI itself is changed.", action_type="write", chain_callable=True, data_model=None, event="powerbi-connector.disconnect_powerbi", effects=["powerbi.provider.disconnected"])
+@chat.function("disconnect_powerbi", "Disconnect a Power BI service principal: deletes only the saved credentials. Nothing in Power BI itself is changed.", action_type="write", chain_callable=True, data_model=ListConnectionsResult, event="powerbi-connector.disconnect_powerbi", effects=["powerbi.provider.disconnected"])
 async def disconnect_powerbi(ctx, params: DisconnectPowerBIParams) -> ActionResult:
     """Imperal action: disconnect_powerbi."""
     connections = await _load_connections(ctx)
@@ -103,7 +103,7 @@ async def disconnect_powerbi(ctx, params: DisconnectPowerBIParams) -> ActionResu
 
 
 @chat.function("list_connections", "List the connected Power BI service principals.", action_type="read", chain_callable=True, data_model=ListConnectionsResult, event="powerbi-connector.list_connections")
-async def list_connections(ctx) -> ActionResult:
+async def list_connections(ctx, params: NoParams) -> ActionResult:
     """Imperal action: list_connections."""
     connections = await _load_connections(ctx)
     items = [ConnectionInfo(id=c["id"], label=c.get("label", ""), tenant_id=c["tenant_id"],

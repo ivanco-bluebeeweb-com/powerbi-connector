@@ -6,6 +6,11 @@ from typing import Optional
 from pydantic import BaseModel, Field
 
 
+class NoParams(BaseModel):
+    """Explicit empty params model -- V17 disallows untyped handlers."""
+    pass
+
+
 # ---- Connection management ----
 
 class ConnectPowerBIParams(BaseModel):
