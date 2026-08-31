@@ -109,7 +109,7 @@ async def list_connections(ctx, params: NoParams) -> ActionResult:
     items = [ConnectionInfo(id=c["id"], label=c.get("label", ""), tenant_id=c["tenant_id"],
                              client_id=c["client_id"], admin_mode=c.get("admin_mode", False))
              for c in connections]
-    return ActionResult.success(data=ListConnectionsResult(items=items))
+    return ActionResult.success(data=ListConnectionsResult(items=items), summary="Connections listed.")
 
 
 @chat.function("list_workspaces", "List Power BI workspaces visible to the connected service principal.", action_type="read", chain_callable=True, data_model=ListWorkspacesResult, event="powerbi-connector.list_workspaces")
@@ -123,7 +123,7 @@ async def list_workspaces(ctx, params: ListWorkspacesParams) -> ActionResult:
     items = [WorkspaceItem(id=w["id"], name=w.get("name", ""), type=w.get("type", ""),
                             is_read_only=w.get("isReadOnly", False), capacity_id=w.get("capacityId", "") or "")
              for w in raw]
-    return ActionResult.success(data=ListWorkspacesResult(items=items))
+    return ActionResult.success(data=ListWorkspacesResult(items=items), summary="Workspaces listed.")
 
 
 @chat.function("list_reports", "List reports in a workspace.", action_type="read", chain_callable=True, data_model=ListReportsResult, event="powerbi-connector.list_reports")
@@ -136,7 +136,7 @@ async def list_reports(ctx, params: WorkspaceScopedParams) -> ActionResult:
         return ActionResult.error(str(getattr(e, "message", e)), code="POWERBI_LIST_REPORTS_FAILED")
     items = [ReportItem(id=r["id"], name=r.get("name", ""), dataset_id=r.get("datasetId", "") or "",
                          web_url=r.get("webUrl", "")) for r in raw]
-    return ActionResult.success(data=ListReportsResult(items=items))
+    return ActionResult.success(data=ListReportsResult(items=items), summary="Reports listed.")
 
 
 @chat.function("list_dashboards", "List dashboards in a workspace.", action_type="read", chain_callable=True, data_model=ListDashboardsResult, event="powerbi-connector.list_dashboards")
@@ -149,7 +149,7 @@ async def list_dashboards(ctx, params: WorkspaceScopedParams) -> ActionResult:
         return ActionResult.error(str(getattr(e, "message", e)), code="POWERBI_LIST_DASHBOARDS_FAILED")
     items = [DashboardItem(id=d["id"], display_name=d.get("displayName", ""),
                             is_read_only=d.get("isReadOnly", False)) for d in raw]
-    return ActionResult.success(data=ListDashboardsResult(items=items))
+    return ActionResult.success(data=ListDashboardsResult(items=items), summary="Dashboards listed.")
 
 
 @chat.function("list_datasets", "List datasets in a workspace.", action_type="read", chain_callable=True, data_model=ListDatasetsResult, event="powerbi-connector.list_datasets")
@@ -162,7 +162,7 @@ async def list_datasets(ctx, params: WorkspaceScopedParams) -> ActionResult:
         return ActionResult.error(str(getattr(e, "message", e)), code="POWERBI_LIST_DATASETS_FAILED")
     items = [DatasetItem(id=d["id"], name=d.get("name", ""), configured_by=d.get("configuredBy", ""),
                           is_refreshable=d.get("isRefreshable", False)) for d in raw]
-    return ActionResult.success(data=ListDatasetsResult(items=items))
+    return ActionResult.success(data=ListDatasetsResult(items=items), summary="Datasets listed.")
 
 
 @chat.function("list_dataflows", "List dataflows in a workspace.", action_type="read", chain_callable=True, data_model=ListDataflowsResult, event="powerbi-connector.list_dataflows")
@@ -174,7 +174,7 @@ async def list_dataflows(ctx, params: WorkspaceScopedParams) -> ActionResult:
     except (pc.ClientFail, ValueError) as e:
         return ActionResult.error(str(getattr(e, "message", e)), code="POWERBI_LIST_DATAFLOWS_FAILED")
     items = [DataflowItem(object_id=d["objectId"], name=d.get("name", "")) for d in raw]
-    return ActionResult.success(data=ListDataflowsResult(items=items))
+    return ActionResult.success(data=ListDataflowsResult(items=items), summary="Dataflows listed.")
 
 
 @chat.function("trigger_dataset_refresh", "Trigger an asynchronous dataset refresh.", action_type="write", chain_callable=True, data_model=None, event="powerbi-connector.trigger_dataset_refresh", effects=["powerbi.dataset.refresh_triggered"])
@@ -202,7 +202,7 @@ async def list_refresh_history(ctx, params: DatasetScopedParams) -> ActionResult
     items = [RefreshHistoryItem(request_id=r.get("requestId", ""), start_time=r.get("startTime", ""),
                                  end_time=r.get("endTime", "") or "", status=r.get("status", ""),
                                  refresh_type=r.get("refreshType", "")) for r in raw]
-    return ActionResult.success(data=ListRefreshHistoryResult(items=items))
+    return ActionResult.success(data=ListRefreshHistoryResult(items=items), summary="Refresh history listed.")
 
 
 @chat.function("get_refresh_schedule", "Read a dataset's scheduled refresh configuration.", action_type="read", chain_callable=True, data_model=RefreshScheduleResult, event="powerbi-connector.get_refresh_schedule")
@@ -216,7 +216,7 @@ async def get_refresh_schedule(ctx, params: DatasetScopedParams) -> ActionResult
     return ActionResult.success(data=RefreshScheduleResult(
         enabled=raw.get("enabled", False), days=raw.get("days", []) or [],
         times=raw.get("times", []) or [], local_timezone_id=raw.get("localTimeZoneId", ""),
-    ))
+    ), summary="Refresh schedule retrieved.")
 
 
 @chat.function("update_refresh_schedule", "Update a dataset's scheduled refresh (enable/disable, days, times).", action_type="write", chain_callable=True, data_model=None, event="powerbi-connector.update_refresh_schedule", effects=["powerbi.dataset.schedule_updated"])
@@ -241,7 +241,7 @@ async def generate_embed_token(ctx, params: GenerateEmbedTokenParams) -> ActionR
         return ActionResult.error(str(getattr(e, "message", e)), code="POWERBI_EMBED_TOKEN_FAILED")
     return ActionResult.success(data=EmbedTokenResult(
         token=raw.get("token", ""), token_id=raw.get("tokenId", ""), expiration=raw.get("expiration", ""),
-    ))
+    ), summary="Generate embed token done.")
 
 
 @chat.function("list_workspace_users", "List users/principals with access to a workspace.", action_type="read", chain_callable=True, data_model=ListWorkspaceUsersResult, event="powerbi-connector.list_workspace_users")
@@ -255,7 +255,7 @@ async def list_workspace_users(ctx, params: WorkspaceScopedParams) -> ActionResu
     items = [WorkspaceUserItem(identifier=u.get("identifier", ""), display_name=u.get("displayName", ""),
                                 principal_type=u.get("principalType", ""),
                                 group_user_access_right=u.get("groupUserAccessRight", "")) for u in raw]
-    return ActionResult.success(data=ListWorkspaceUsersResult(items=items))
+    return ActionResult.success(data=ListWorkspaceUsersResult(items=items), summary="Workspace users listed.")
 
 
 @chat.function("add_workspace_user", "Grant a user/group/app access to a workspace.", action_type="write", chain_callable=True, data_model=None, event="powerbi-connector.add_workspace_user", effects=["powerbi.workspace.user_added"])
@@ -290,7 +290,7 @@ async def list_gateways(ctx, params: ListWorkspacesParams) -> ActionResult:
     except (pc.ClientFail, ValueError) as e:
         return ActionResult.error(str(getattr(e, "message", e)), code="POWERBI_LIST_GATEWAYS_FAILED")
     items = [GatewayItem(id=g["id"], name=g.get("name", ""), type=g.get("type", "")) for g in raw]
-    return ActionResult.success(data=ListGatewaysResult(items=items))
+    return ActionResult.success(data=ListGatewaysResult(items=items), summary="Gateways listed.")
 
 
 @chat.function("admin_list_workspaces", "[Organization-wide, requires Tenant.Read.All] List every workspace in the tenant.", action_type="read", chain_callable=True, data_model=ListWorkspacesResult, event="powerbi-connector.admin_list_workspaces")
@@ -305,7 +305,7 @@ async def admin_list_workspaces(ctx, params: AdminListParams) -> ActionResult:
         return ActionResult.error(str(getattr(e, "message", e)), code="POWERBI_ADMIN_LIST_WORKSPACES_FAILED")
     items = [WorkspaceItem(id=w["id"], name=w.get("name", ""), type=w.get("type", ""),
                             is_read_only=False, capacity_id=w.get("capacityId", "") or "") for w in raw]
-    return ActionResult.success(data=ListWorkspacesResult(items=items))
+    return ActionResult.success(data=ListWorkspacesResult(items=items), summary="Admin list workspaces done.")
 
 
 @chat.function("admin_list_activity_events", "[Organization-wide, requires Tenant.Read.All] Read the tenant-wide activity audit log.", action_type="read", chain_callable=True, data_model=AdminActivityEventsResult, event="powerbi-connector.admin_list_activity_events")
@@ -321,7 +321,7 @@ async def admin_list_activity_events(ctx, params: AdminActivityEventsParams) -> 
     items = [ActivityEventItem(activity=e.get("Activity", ""), user_id=e.get("UserId", ""),
                                 creation_time=e.get("CreationTime", ""), item_name=e.get("ItemName", "") or "")
              for e in raw]
-    return ActionResult.success(data=AdminActivityEventsResult(items=items))
+    return ActionResult.success(data=AdminActivityEventsResult(items=items), summary="Admin list activity events done.")
 
 
 @chat.function("audit_instance_health", "Build one aggregated health report: workspace/dataset counts and how many dataset refreshes failed in the last 24 hours, sampled across workspaces.", action_type="read", chain_callable=True, data_model=HealthAudit, event="powerbi-connector.audit_instance_health")
@@ -369,4 +369,4 @@ async def audit_instance_health(ctx, params: AuditHealthParams) -> ActionResult:
     return ActionResult.success(data=HealthAudit(
         workspace_count=len(workspaces), dataset_count=dataset_count,
         failed_refreshes_24h=failed_24h, workspaces_checked=checked, notes=notes,
-    ))
+    ), summary="Instance health audit ready.")
