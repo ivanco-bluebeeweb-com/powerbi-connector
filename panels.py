@@ -22,8 +22,7 @@ import handlers as h
 
 def _settings_button() -> ui.UINode:
     return ui.Button(
-        "App settings", variant="secondary", size="sm", full_width=True,
-        icon="settings", on_click=ui.Call("__panel__powerbi_settings"),
+        "App settings", variant="secondary", size="sm", icon="settings", on_click=ui.Call("__panel__powerbi_settings"),
     )
 
 
@@ -35,6 +34,9 @@ def _connect_section() -> ui.UINode:
     return ui.Stack(direction="v", gap=3, align="stretch", children=[
         ui.Button("How do I set this up?", variant="ghost", size="sm", icon="HelpCircle",
                   on_click=ui.Call("__panel__powerbi_connect_help")),
+        ui.Button("Sign in with Microsoft Power BI (OAuth 2.0)", variant="primary", size="sm", icon="login"),
+        ui.Divider(),
+        ui.Text("Or connect via Azure AD Service Principal", variant="caption"),
         ui.Form(
             action="connect_powerbi",
             submit_label="Verify and connect",
