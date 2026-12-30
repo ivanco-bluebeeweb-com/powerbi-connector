@@ -1,6 +1,6 @@
 {
   "manifest_schema_version": 3,
-  "sdk_version": "5.11.0",
+  "sdk_version": "6.21.0",
   "app_id": "powerbi-connector",
   "version": "0.1.0",
   "name": "Power BI",
@@ -1420,15 +1420,6 @@
   ],
   "panels": [
     {
-      "panel_id": "secrets",
-      "slot": "right",
-      "title": "Secrets",
-      "tree": {},
-      "icon": "KeyRound",
-      "refresh": "manual",
-      "center_overlay": false
-    },
-    {
       "panel_id": "powerbi_connect",
       "slot": "left",
       "title": "Power BI",
@@ -1436,6 +1427,8 @@
       "icon": "📊",
       "refresh": "manual",
       "center_overlay": false,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60,
       "default_width": 320,
       "min_width": 260,
       "max_width": 420
@@ -1447,7 +1440,9 @@
       "tree": {},
       "icon": "",
       "refresh": "manual",
-      "center_overlay": true
+      "center_overlay": true,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60
     },
     {
       "panel_id": "powerbi_center",
@@ -1456,7 +1451,9 @@
       "tree": {},
       "icon": "📊",
       "refresh": "manual",
-      "center_overlay": true
+      "center_overlay": true,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60
     },
     {
       "panel_id": "powerbi_settings",
@@ -1465,7 +1462,9 @@
       "tree": {},
       "icon": "⚙️",
       "refresh": "manual",
-      "center_overlay": true
+      "center_overlay": true,
+      "stale_while_revalidate": true,
+      "cache_ttl": 60
     }
   ],
   "pricing": {
